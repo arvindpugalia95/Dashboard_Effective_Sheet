@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Tracker Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #131835;
+            --bg-card: #1a1f3a;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-tertiary: #f59e0b;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(148, 163, 184, 0.1);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated gradient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.05) 0%, transparent 70%),
+                        radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.05) 0%, transparent 50%);
+            animation: gradientShift 20s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-10%, -10%) rotate(180deg); }
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-glow);
+            border-color: var(--accent-primary);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-subtitle {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        /* Filters */
+        .filters {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .filters h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: inherit;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .table-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .search-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem 1.25rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            min-width: 300px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+        }
+
+        th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+            z-index: 10;
+        }
+
+        th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 12px;
+        }
+
+        tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-recurring {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-adhoc {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-tertiary);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Export Button */
+        .btn-export {
+            background: linear-gradient(135deg, var(--accent-success) 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            opacity: 0.3;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.75rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                min-width: auto;
+            }
+        }
+
+        /* Number formatting */
+        .number {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .highlight {
+            color: var(--accent-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📊 Activity Dashboard</h1>
+            <p>Real-time insights into team performance and client activities</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-label">Total Records</div>
+                <div class="stat-value" id="statRecords">0</div>
+                <div class="stat-subtitle">All time entries</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Clockify Hours</div>
+                <div class="stat-value" id="statClockify">0</div>
+                <div class="stat-subtitle">Time tracked</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Effective Hours</div>
+                <div class="stat-value" id="statEffective">0</div>
+                <div class="stat-subtitle"><span id="statPercentage">0</span>% efficiency</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Billed Hours</div>
+                <div class="stat-value" id="statBilled">0</div>
+                <div class="stat-subtitle">Revenue hours</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <h2>🔍 Filters</h2>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Client</label>
+                    <select id="filterClient">
+                        <option value="">All Clients</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Employee</label>
+                    <select id="filterUser">
+                        <option value="">All Employees</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Project</label>
+                    <select id="filterProject">
+                        <option value="">All Projects</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Type</label>
+                    <select id="filterType">
+                        <option value="">All Types</option>
+                        <option value="Recurring">Recurring</option>
+                        <option value="Adhoc">Adhoc</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>From Date</label>
+                    <input type="date" id="filterDateFrom">
+                </div>
+                <div class="filter-group">
+                    <label>To Date</label>
+                    <input type="date" id="filterDateTo">
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                <button class="btn btn-export" onclick="exportToCSV()">📥 Export CSV</button>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-container">
+            <div class="table-header">
+                <h2>📋 Activity Records</h2>
+                <input type="text" class="search-box" id="searchBox" placeholder="Search anything...">
+            </div>
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Project</th>
+                            <th>Activity</th>
+                            <th>Planned</th>
+                            <th>Clockify</th>
+                            <th>Effective</th>
+                            <th>Billed</th>
+                            <th>Type</th>
+                            <th>Employee</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="loadingState" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading data...</p>
+            </div>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <p style="font-size: 1.25rem; font-weight: 600;">No records found</p>
+                <p>Try adjusting your filters</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // IMPORTANT: Replace with your Google Apps Script Web App URL
+        const DASHBOARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwSxrWBvLdq-lcR-460pYYQujrj5Sf3ENDk38W4GWPmyrvjrSrTtQ9IDw2xJJVBEZPeWQ/exec';
+
+        let allData = [];
+        let filteredData = [];
+
+        // Load data on page load
+        window.addEventListener('load', async () => {
+            await loadSummaryStats();
+            await loadFilterOptions();
+            await loadAllData();
+        });
+
+        // Load summary statistics
+        async function loadSummaryStats() {
+            try {
+                const url = DASHBOARD_SCRIPT_URL + '?action=getSummaryStats';
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const stats = result.stats;
+                    document.getElementById('statRecords').textContent = stats.totalRecords.toLocaleString();
+                    document.getElementById('statClockify').textContent = parseFloat(stats.totalClockify).toLocaleString();
+                    document.getElementById('statEffective').textContent = parseFloat(stats.totalEffective).toLocaleString();
+                    document.getElementById('statBilled').textContent = parseFloat(stats.totalBilled).toLocaleString();
+                    document.getElementById('statPercentage').textContent = stats.effectivePercentage;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load filter options
+        async function loadFilterOptions() {
+            try {
+                // Load clients
+                const clientsUrl = DASHBOARD_SCRIPT_URL + '?action=getClientsList';
+                const clientsResponse = await fetch(clientsUrl);
+                const clientsResult = await clientsResponse.json();
+
+                if (clientsResult.status === 'success') {
+                    const clientSelect = document.getElementById('filterClient');
+                    clientsResult.clients.forEach(client => {
+                        const option = document.createElement('option');
+                        option.value = client;
+                        option.textContent = client;
+                        clientSelect.appendChild(option);
+                    });
+                }
+
+                // Load users
+                const usersUrl = DASHBOARD_SCRIPT_URL + '?action=getUsersList';
+                const usersResponse = await fetch(usersUrl);
+                const usersResult = await usersResponse.json();
+
+                if (usersResult.status === 'success') {
+                    const userSelect = document.getElementById('filterUser');
+                    usersResult.users.forEach(user => {
+                        const option = document.createElement('option');
+                        option.value = user;
+                        option.textContent = user;
+                        userSelect.appendChild(option);
+                    });
+                }
+
+                // Load projects
+                const projectsUrl = DASHBOARD_SCRIPT_URL + '?action=getProjectsList';
+                const projectsResponse = await fetch(projectsUrl);
+                const projectsResult = await projectsResponse.json();
+
+                if (projectsResult.status === 'success') {
+                    const projectSelect = document.getElementById('filterProject');
+                    projectsResult.projects.forEach(project => {
+                        const option = document.createElement('option');
+                        option.value = project;
+                        option.textContent = project;
+                        projectSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading filter options:', error);
+            }
+        }
+
+        // Load all data
+        async function loadAllData() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+
+            try {
+                const url = DASHBOARD_SCRIPT_URL + '?action=getAllData';
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    allData = result.data;
+                    filteredData = [...allData];
+                    renderTable(filteredData);
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            } finally {
+                document.getElementById('loadingState').style.display = 'none';
+            }
+        }
+
+        // Render table
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('emptyState').style.display = 'none';
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.date}</td>
+                    <td><strong>${row.client}</strong></td>
+                    <td>${row.project}</td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${row.activity}">${row.activity}</td>
+                    <td class="number">${parseFloat(row.plannedHours).toFixed(2)}</td>
+                    <td class="number highlight">${parseFloat(row.clockifyHours).toFixed(2)}</td>
+                    <td class="number">${parseFloat(row.effectiveHours).toFixed(2)}</td>
+                    <td class="number">${parseFloat(row.billedHours).toFixed(2)}</td>
+                    <td><span class="badge badge-${row.type.toLowerCase()}">${row.type}</span></td>
+                    <td>${row.user}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const client = document.getElementById('filterClient').value;
+            const user = document.getElementById('filterUser').value;
+            const project = document.getElementById('filterProject').value;
+            const type = document.getElementById('filterType').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+
+            filteredData = allData.filter(row => {
+                if (client && row.client !== client) return false;
+                if (user && row.user !== user) return false;
+                if (project && row.project !== project) return false;
+                if (type && row.type !== type) return false;
+                if (dateFrom && row.date < dateFrom) return false;
+                if (dateTo && row.date > dateTo) return false;
+                return true;
+            });
+
+            renderTable(filteredData);
+            updateFilteredStats();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('filterClient').value = '';
+            document.getElementById('filterUser').value = '';
+            document.getElementById('filterProject').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            document.getElementById('searchBox').value = '';
+
+            filteredData = [...allData];
+            renderTable(filteredData);
+            loadSummaryStats();
+        }
+
+        // Update stats based on filtered data
+        function updateFilteredStats() {
+            let totalPlanned = 0, totalClockify = 0, totalEffective = 0, totalBilled = 0;
+
+            filteredData.forEach(row => {
+                totalPlanned += parseFloat(row.plannedHours) || 0;
+                totalClockify += parseFloat(row.clockifyHours) || 0;
+                totalEffective += parseFloat(row.effectiveHours) || 0;
+                totalBilled += parseFloat(row.billedHours) || 0;
+            });
+
+            document.getElementById('statRecords').textContent = filteredData.length.toLocaleString();
+            document.getElementById('statClockify').textContent = totalClockify.toFixed(2);
+            document.getElementById('statEffective').textContent = totalEffective.toFixed(2);
+            document.getElementById('statBilled').textContent = totalBilled.toFixed(2);
+            document.getElementById('statPercentage').textContent = totalClockify > 0 
+                ? ((totalEffective / totalClockify) * 100).toFixed(1) 
+                : 0;
+        }
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+
+            if (searchTerm === '') {
+                renderTable(filteredData);
+                return;
+            }
+
+            const searchResults = filteredData.filter(row => {
+                return row.client.toLowerCase().includes(searchTerm) ||
+                       row.project.toLowerCase().includes(searchTerm) ||
+                       row.activity.toLowerCase().includes(searchTerm) ||
+                       row.user.toLowerCase().includes(searchTerm) ||
+                       row.type.toLowerCase().includes(searchTerm) ||
+                       row.date.includes(searchTerm);
+            });
+
+            renderTable(searchResults);
+        });
+
+        // Export to CSV
+        function exportToCSV() {
+            if (filteredData.length === 0) {
+                alert('No data to export!');
+                return;
+            }
+
+            const headers = ['Date', 'Client', 'Project', 'Activity', 'Planned Hours', 'Clockify Hours', 'Effective Hours', 'Billed Hours', 'Type', 'Employee'];
+            
+            const csvContent = [
+                headers.join(','),
+                ...filteredData.map(row => [
+                    row.date,
+                    `"${row.client}"`,
+                    `"${row.project}"`,
+                    `"${row.activity.replace(/"/g, '""')}"`,
+                    row.plannedHours,
+                    row.clockifyHours,
+                    row.effectiveHours,
+                    row.billedHours,
+                    row.type,
+                    `"${row.user}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `activity-report-${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
